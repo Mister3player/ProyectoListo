@@ -128,3 +128,13 @@ STATIC_URL = "static/"
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# settings.py (Añadir al final del archivo)
+
+import os
+from pathlib import Path
+
+# Definición de archivos MEDIA (imágenes de productos)
+MEDIA_URL = '/media/'
+# Esto crea una carpeta 'media' en la raíz de tu proyecto
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')

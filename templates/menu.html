@@ -1,9 +1,9 @@
 {% extends 'base.html' %}
+{% load static %} 
 
 {% block title %}Menú Completo - La Tablita - Charcutería Artesanal{% endblock %}
 
 {% block content %}
-<!-- Hero Section del Menú -->
 <section class="hero-section" style="padding: 6rem 2rem 4rem;">
     <div class="hero-container">
         <h1 class="hero-title">Nuestro Menú</h1>
@@ -12,162 +12,66 @@
             Cada producto es elaborado con ingredientes de la más alta calidad y mucho amor. 
             Desde nuestras tablitas hasta los postres, todo está pensado para brindarte una experiencia única.
         </p>
+        <div class="category-anchors" style="margin-top: 2rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;">
+            {% for category in categories %}
+                <a href="#{{ category.name|slugify }}" class="cta-button secondary small">{{ category.name }}</a>
+            {% endfor %}
+        </div>
     </div>
 </section>
 
-<!-- Sección de Tablitas -->
-<section id="tablitas-menu" class="section">
-    <h2 class="section-title">Tablitas de Charcutería</h2>
-    <p class="section-subtitle">Selecciones gourmet para compartir momentos especiales</p>
-    
-    <div class="products-grid">
-        {% for product in tablitas %}
-        <div class="product-card">
-            <div class="product-image">
-                {% if product.image %}
-                    <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width: 100%; height: 200px; object-fit: cover; border-radius: 8px;">
-                {% else %}
-                    🍇  <!-- Emoji por defecto si no hay imagen -->
+{% for category in categories %}
+    <section id="{{ category.name|slugify }}" class="section">
+        <h2 class="section-title">{{ category.name }}</h2>
+        <p class="section-subtitle">{{ category.description|default:"Selecciones gourmet para compartir momentos especiales" }}</p>
+        
+        <div class="products-grid">
+            {% for product in category.product_set.all %}
+                {% if product.available %} 
+                    <div class="product-card" onclick="openProductModal('{{ product.id }}')">
+                        <div class="product-image">
+                            {% if product.image %}
+                                <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width: 100%; height: 200px; object-fit: cover; border-radius: 8px;">
+                            {% else %}
+                                <div style="height: 200px; display: flex; align-items: center; justify-content: center; background-color: var(--off-white); border-radius: 8px;">🧀</div>
+                            {% endif %}
+                        </div>
+                        <div class="product-info">
+                            <h3>{{ product.name }}</h3>
+                            <p class="product-description">{{ product.description }}</p>
+                            <div class="product-footer">
+                                <span class="product-price">Bs. {{ product.price }}</span>
+                                <button class="add-to-cart-button">Añadir</button>
+                            </div>
+                        </div>
+                    </div>
                 {% endif %}
-            </div>
-            <div class="product-info">
-                <h3 class="product-title">{{ product.name }}</h3>
-                <p class="product-description">
-                    {{ product.description|truncatewords:30 }}
-                </p>
-                <p class="product-price" style="font-weight: bold; color: var(--primary-color);">
-                    Bs. {{ product.price }}
-                </p>
-                <div style="text-align: center; margin-top: 1rem;">
-                    <a href="https://wa.me/+584125951835?text=Hola%20La%20Tablita%2C%20me%20interesa%20el%20producto%3A%20{{ product.name|urlencode }}%20por%20Bs.{{ product.price }}%20del%20menú" 
-                       class="cta-button" style="padding: 0.8rem 2rem; font-size: 0.9rem;" target="_blank">
-                        Pedir por WhatsApp
-                    </a>
-                </div>
-            </div>
+            {% empty %}
+                <p style="grid-column: 1 / -1; text-align: center;">No hay productos disponibles en esta categoría por el momento.</p>
+            {% endfor %}
         </div>
-        {% empty %}
-        <div class="product-card">
-            <div class="product-image">🍇</div>
-            <div class="product-info">
-                <h3 class="product-title">Tablita Grande Familiar</h3>
-                <p class="product-description">
-                    Próximamente disponibles. Estamos preparando nuestros productos artesanales.
-                </p>
-                <p class="product-price">Ideal para 8-12 personas</p>
-            </div>
-        </div>
-        {% endfor %}
-    </div>
-</section>
-
-<!-- Sección de Paninis -->
-<section id="paninis-menu" class="section" style="background: var(--off-white);">
-    <h2 class="section-title">Paninis Artesanales</h2>
-    <p class="section-subtitle">Preparados al momento con pan recién horneado</p>
-    
-    <div class="products-grid">
-        {% for product in paninis %}
-        <div class="product-card">
-            <div class="product-image">
-                {% if product.image %}
-                    <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width: 100%; height: 200px; object-fit: cover; border-radius: 8px;">
-                {% else %}
-                    🥖  <!-- Emoji por defecto -->
-                {% endif %}
-            </div>
-            <div class="product-info">
-                <h3 class="product-title">{{ product.name }}</h3>
-                <p class="product-description">
-                    {{ product.description|truncatewords:30 }}
-                </p>
-                <p class="product-price" style="font-weight: bold; color: var(--primary-color);">
-                    Bs. {{ product.price }}
-                </p>
-                <div style="text-align: center; margin-top: 1rem;">
-                    <a href="https://wa.me/+584125951835?text=Hola%20La%20Tablita%2C%20me%20interesa%20el%20producto%3A%20{{ product.name|urlencode }}%20por%20Bs.{{ product.price }}%20del%20menú" 
-                       class="cta-button" style="padding: 0.8rem 2rem; font-size: 0.9rem;" target="_blank">
-                        Pedir por WhatsApp
-                    </a>
-                </div>
-            </div>
-        </div>
-        {% empty %}
-        <div class="product-card">
-            <div class="product-image">🥖</div>
-            <div class="product-info">
-                <h3 class="product-title">Panini Mediterráneo</h3>
-                <p class="product-description">
-                    Próximamente disponibles. Estamos preparando nuestros paninis artesanales.
-                </p>
-                <p class="product-price">Especialidad de la casa</p>
-            </div>
-        </div>
-        {% endfor %}
-    </div>
-</section>
-
-<!-- Sección de Bebidas -->
-<section id="bebidas-menu" class="section">
-    <h2 class="section-title">Bebidas Naturales</h2>
-    <p class="section-subtitle">Refrescantes y llenas de sabor, preparadas al momento</p>
-    
-    <div class="products-grid">
-        {% for product in bebidas %}
-        <div class="product-card">
-            <div class="product-image">
-                {% if product.image %}
-                    <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width: 100%; height: 200px; object-fit: cover; border-radius: 8px;">
-                {% else %}
-                    🍹  <!-- Emoji por defecto -->
-                {% endif %}
-            </div>
-            <div class="product-info">
-                <h3 class="product-title">{{ product.name }}</h3>
-                <p class="product-description">
-                    {{ product.description|truncatewords:30 }}
-                </p>
-                <p class="product-price" style="font-weight: bold; color: var(--primary-color);">
-                    Bs. {{ product.price }}
-                </p>
-                <div style="text-align: center; margin-top: 1rem;">
-                    <a href="https://wa.me/+584125951835?text=Hola%20La%20Tablita%2C%20me%20interesa%20el%20producto%3A%20{{ product.name|urlencode }}%20por%20Bs.{{ product.price }}%20del%20menú" 
-                       class="cta-button" style="padding: 0.8rem 2rem; font-size: 0.9rem;" target="_blank">
-                        Pedir por WhatsApp
-                    </a>
-                </div>
-            </div>
-        </div>
-        {% empty %}
-        <div class="product-card">
-            <div class="product-image">🍹</div>
-            <div class="product-info">
-                <h3 class="product-title">Parchita con Papelón</h3>
-                <p class="product-description">
-                    Próximamente disponibles. Estamos preparando nuestras bebidas naturales.
-                </p>
-                <p class="product-price">500ml - Refresco natural</p>
-            </div>
-        </div>
-        {% endfor %}
-    </div>
-</section>
-
-<!-- CTA Final del Menú -->
-<section class="contact-section">
-    <div class="contact-container">
-        <h2 class="contact-title">¿Listo para ordenar?</h2>
-        <p class="contact-description">
-            Haz tu pedido directamente por WhatsApp y te lo preparamos con todo el amor y la calidad que nos caracteriza. 
-            ¡Entrega a domicilio disponible!
-        </p>
-        <a href="https://wa.me/+584125951835?text=Hola%20La%20Tablita%2C%20me%20gustaría%20hacer%20un%20pedido%20del%20menú" 
+    </section>
+{% empty %}
+    <section class="section" style="text-align: center;">
+        <h2 class="section-title">Menú en Preparación</h2>
+        <p class="section-subtitle">¡Pronto tendremos deliciosas tablitas y más productos disponibles! Estamos seleccionando lo mejor para ti.</p>
+    </section>
+{% endfor %}
+<section class="section" style="text-align: center;">
+    <a href="https://wa.me/+584125951835?text=Hola%20La%20Tablita%2C%20me%20gustaría%20hacer%20un%20pedido%20del%20menú" 
            class="whatsapp-button" target="_blank">
             <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.525 3.488"/>
+                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413.074-.117.15-.241.223-.365zm-1.657 3.336l.169.056c.642.195 1.828.675 2.113.804.285.129.412.189.54.34.128.15.128.324.032.54-.096.216-.401.597-.478.718-.077.121-.154.121-.295.121s-.725-.269-1.413-.52c-.687-.251-1.213-.377-2.113-.718-.9-.34-1.65-.637-2.383-1.048-.733-.41-1.314-.92-1.75-1.36-.435-.44-.733-.951-1.017-1.613-.284-.662-.032-1.258.128-1.41.16-.15.352-.23.479-.269.127-.04.269-.04.41-.04s.284.05.446.074c.162.025.295.064.446.446.15.38.48.966.608 1.164.128.198.193.223.32.223s.256-.032.384-.064c.128-.032.846-.352 1.017-.41.171-.056.32-.095.54-.127.218-.032.597-.189 1.164.031zM12 4.5c4.142 0 7.5 3.358 7.5 7.5 0 1.603-.5 3.125-1.42 4.406l-1.07-1.07c.65-.98 1.012-2.126 1.012-3.336 0-3.322-2.678-6-6-6s-6 2.678-6 6c0 3.323 2.678 6 6 6 1.173 0 2.274-.356 3.208-.946l1.07 1.07c-1.375.92-2.984 1.48-4.728 1.48-4.142 0-7.5-3.358-7.5-7.5s3.358-7.5 7.5-7.5z"/>
             </svg>
-            Ordenar por WhatsApp
+            Hacer un Pedido por WhatsApp
         </a>
-    </div>
 </section>
-{% endblock %}
+
+<script>
+function openProductModal(productId) {
+    // Aquí puedes implementar modales específicos para cada producto
+    const waUrl = `https://wa.me/+584125951835?text=Hola%20La%20Tablita%2C%20me%20gustaría%20ordenar%20el%20producto%20con%20ID%20${productId}`;
+    window.open(waUrl, '_blank');
+}
+</script>
+{% endblock content %}

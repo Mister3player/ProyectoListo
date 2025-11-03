@@ -3,7 +3,6 @@
 {% block title %}Inicio - La Tablita - Charcutería Artesanal{% endblock %}
 
 {% block content %}
-<!-- Hero Section -->
 <section id="home" class="hero-section">
     <div class="hero-container">
         <h1 class="hero-title">La Tablita</h1>
@@ -13,289 +12,41 @@
             Cada tabla es preparada con amor, dedicación y los mejores ingredientes seleccionados especialmente para ti.
         </p>
         <div class="cta-buttons">
-            <a href="#tablitas" class="cta-button">Ver Nuestras Tablitas</a>
-            <a href="#servicios" class="cta-button secondary">Servicios para Eventos</a>
+            <a href="{% url 'products:menu' %}" class="cta-button">Ver Menú Completo</a> 
+            <a href="{% url 'products:services' %}" class="cta-button secondary">Servicios para Eventos</a>
         </div>
     </div>
 </section>
 
-<!-- Sección de Tablitas -->
 <section id="tablitas" class="section">
     <h2 class="section-title">Nuestras Tablitas</h2>
     <p class="section-subtitle">Charcutería artesanal hecha con amor y productos de primera calidad</p>
     
     <div class="products-grid">
-        {% for product in featured_products|slice:":3" %}
+        {% for product in featured_products %}
         <div class="product-card" onclick="openProductModal('{{ product.id }}')">
             <div class="product-image">
                 {% if product.image %}
-                    <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width: 100%; height: 150px; object-fit: cover; border-radius: 8px;">
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width: 100%; height: 200px; object-fit: cover; border-radius: 8px;">
                 {% else %}
-                    🍇
+                    <div style="height: 200px; display: flex; align-items: center; justify-content: center; background-color: var(--off-white); border-radius: 8px;">🧀</div>
                 {% endif %}
             </div>
             <div class="product-info">
-                <h3 class="product-title">{{ product.name }}</h3>
-                <p class="product-description">
-                    {{ product.description|truncatewords:20 }}
-                </p>
-                <p class="product-price" style="font-weight: bold; color: var(--primary-color);">
-                    Bs. {{ product.price }}
-                </p>
-                <div style="text-align: center; margin-top: 0.5rem;">
-                    <a href="https://wa.me/+584125951835?text=Hola%20La%20Tablita%2C%20me%20interesa%20{{ product.name|urlencode }}%20por%20Bs.{{ product.price }}%20del%20menú" 
-                       class="cta-button" style="padding: 0.6rem 1.5rem; font-size: 0.8rem;" target="_blank">
-                        Pedir por WhatsApp
-                    </a>
+                <h3>{{ product.name }}</h3>
+                <p class="product-description">{{ product.description }}</p>
+                <div class="product-footer">
+                    <span class="product-price">Bs. {{ product.price }}</span>
+                    <button class="add-to-cart-button">Añadir</button>
                 </div>
             </div>
         </div>
         {% empty %}
-        <!-- Productos por defecto si no hay en la base de datos -->
-        <div class="product-card" onclick="openProductModal('tabla-grande')">
-            <div class="product-image">🍇</div>
-            <div class="product-info">
-                <h3 class="product-title">Tablita Grande</h3>
-                <p class="product-description">
-                    Una experiencia gourmet completa para compartir. Incluye selección premium de quesos artesanales.
-                </p>
-                <p class="product-price">Ideal para 8-12 personas</p>
-            </div>
-        </div>
-
-        <div class="product-card" onclick="openProductModal('tabla-mediana')">
-            <div class="product-image">🧀</div>
-            <div class="product-info">
-                <h3 class="product-title">Tablita Mediana</h3>
-                <p class="product-description">
-                    El equilibrio perfecto entre variedad y cantidad. Perfecta para reuniones íntimas.
-                </p>
-                <p class="product-price">Ideal para 4-6 personas</p>
-            </div>
-        </div>
-
-        <div class="product-card" onclick="openProductModal('tabla-pequena')">
-            <div class="product-image">🥖</div>
-            <div class="product-info">
-                <h3 class="product-title">Tablita Pequeña</h3>
-                <p class="product-description">
-                    Una deliciosa experiencia personal. Perfecta para momentos especiales.
-                </p>
-                <p class="product-price">Ideal para 1-2 personas</p>
-            </div>
-        </div>
+            <p style="grid-column: 1 / -1; text-align: center;">¡Pronto tendremos productos destacados! Crea algunos en el Admin y márcalos como 'Available'.</p>
         {% endfor %}
     </div>
 </section>
 
-<!-- Sección de Paninis -->
-<section id="paninis" class="section">
-    <h2 class="section-title">Paninis Artesanales</h2>
-    <p class="section-subtitle">Sabores únicos en cada bocado, preparados al momento</p>
-    
-    <div class="products-grid">
-        {% for product in featured_products|slice:"3:7" %}
-        <div class="product-card" onclick="openProductModal('{{ product.id }}')">
-            <div class="product-image">
-                {% if product.image %}
-                    <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width: 100%; height: 150px; object-fit: cover; border-radius: 8px;">
-                {% else %}
-                    🥪
-                {% endif %}
-            </div>
-            <div class="product-info">
-                <h3 class="product-title">{{ product.name }}</h3>
-                <p class="product-description">
-                    {{ product.description|truncatewords:20 }}
-                </p>
-                <p class="product-price" style="font-weight: bold; color: var(--primary-color);">
-                    Bs. {{ product.price }}
-                </p>
-                <div style="text-align: center; margin-top: 0.5rem;">
-                    <a href="https://wa.me/+584125951835?text=Hola%20La%20Tablita%2C%20me%20interesa%20{{ product.name|urlencode }}%20por%20Bs.{{ product.price }}%20del%20menú" 
-                       class="cta-button" style="padding: 0.6rem 1.5rem; font-size: 0.8rem;" target="_blank">
-                        Pedir por WhatsApp
-                    </a>
-                </div>
-            </div>
-        </div>
-        {% empty %}
-        <!-- Paninis por defecto -->
-        <div class="product-card" onclick="openProductModal('panini-mediterraneo')">
-            <div class="product-image">🫒</div>
-            <div class="product-info">
-                <h3 class="product-title">Panini Mediterráneo</h3>
-                <p class="product-description">
-                    Una explosión de sabores del Mediterráneo con ingredientes frescos y auténticos.
-                </p>
-                <p class="product-price">Especialidad de la casa</p>
-            </div>
-        </div>
-
-        <div class="product-card" onclick="openProductModal('panini-italiano')">
-            <div class="product-image">🇮🇹</div>
-            <div class="product-info">
-                <h3 class="product-title">Panini Italiano</h3>
-                <p class="product-description">
-                    Auténticos sabores de Italia con prosciutto, mozzarella fresca y albahaca.
-                </p>
-                <p class="product-price">Sabor tradicional</p>
-            </div>
-        </div>
-
-        <div class="product-card" onclick="openProductModal('panini-clasico')">
-            <div class="product-image">🥪</div>
-            <div class="product-info">
-                <h3 class="product-title">Panini Clásico</h3>
-                <p class="product-description">
-                    La perfección en su forma más simple. Jamón, queso y vegetales frescos.
-                </p>
-                <p class="product-price">Para todos los gustos</p>
-            </div>
-        </div>
-        {% endfor %}
-    </div>
-</section>
-
-<!-- Sección de Postres -->
-<section id="postres" class="section">
-    <h2 class="section-title">Postres Artesanales</h2>
-    <p class="section-subtitle">Dulces momentos hechos con amor y dedicación</p>
-    
-    <div class="products-grid">
-        {% for product in featured_products|slice:"7:10" %}
-        <div class="product-card" onclick="openProductModal('{{ product.id }}')">
-            <div class="product-image">
-                {% if product.image %}
-                    <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width: 100%; height: 150px; object-fit: cover; border-radius: 8px;">
-                {% else %}
-                    🍰
-                {% endif %}
-            </div>
-            <div class="product-info">
-                <h3 class="product-title">{{ product.name }}</h3>
-                <p class="product-description">
-                    {{ product.description|truncatewords:20 }}
-                </p>
-                <p class="product-price" style="font-weight: bold; color: var(--primary-color);">
-                    Bs. {{ product.price }}
-                </p>
-                <div style="text-align: center; margin-top: 0.5rem;">
-                    <a href="https://wa.me/+584125951835?text=Hola%20La%20Tablita%2C%20me%20interesa%20{{ product.name|urlencode }}%20por%20Bs.{{ product.price }}%20del%20menú" 
-                       class="cta-button" style="padding: 0.6rem 1.5rem; font-size: 0.8rem;" target="_blank">
-                        Pedir por WhatsApp
-                    </a>
-                </div>
-            </div>
-        </div>
-        {% empty %}
-        <!-- Postres por defecto -->
-        <div class="product-card" onclick="openProductModal('marquesas')">
-            <div class="product-image">🍰</div>
-            <div class="product-info">
-                <h3 class="product-title">Marquesas</h3>
-                <p class="product-description">
-                    Deliciosas marquesas preparadas con los mejores ingredientes.
-                </p>
-                <p class="product-price">Tradición y sabor</p>
-            </div>
-        </div>
-
-        <div class="product-card" onclick="openProductModal('galletas')">
-            <div class="product-image">🍪</div>
-            <div class="product-info">
-                <h3 class="product-title">Galletas Artesanales</h3>
-                <p class="product-description">
-                    Galletas caseras horneadas diariamente con recetas familiares.
-                </p>
-                <p class="product-price">Receta familiar</p>
-            </div>
-        </div>
-
-        <div class="product-card" onclick="openProductModal('parfait')">
-            <div class="product-image">🍓</div>
-            <div class="product-info">
-                <h3 class="product-title">Parfait de Frutas</h3>
-                <p class="product-description">
-                    Capas de yogurt cremoso, frutas frescas y granola casera.
-                </p>
-                <p class="product-price">Saludable y delicioso</p>
-            </div>
-        </div>
-        {% endfor %}
-    </div>
-</section>
-
-<!-- Sección de Bebidas -->
-<section id="bebidas" class="section">
-    <h2 class="section-title">Bebidas Naturales</h2>
-    <p class="section-subtitle">Refrescantes bebidas preparadas con frutas frescas</p>
-    
-    <div class="products-grid">
-        {% for product in featured_products|slice:"10:13" %}
-        <div class="product-card" onclick="openProductModal('{{ product.id }}')">
-            <div class="product-image">
-                {% if product.image %}
-                    <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width: 100%; height: 150px; object-fit: cover; border-radius: 8px;">
-                {% else %}
-                    🍹
-                {% endif %}
-            </div>
-            <div class="product-info">
-                <h3 class="product-title">{{ product.name }}</h3>
-                <p class="product-description">
-                    {{ product.description|truncatewords:20 }}
-                </p>
-                <p class="product-price" style="font-weight: bold; color: var(--primary-color);">
-                    Bs. {{ product.price }}
-                </p>
-                <div style="text-align: center; margin-top: 0.5rem;">
-                    <a href="https://wa.me/+584125951835?text=Hola%20La%20Tablita%2C%20me%20interesa%20{{ product.name|urlencode }}%20por%20Bs.{{ product.price }}%20del%20menú" 
-                       class="cta-button" style="padding: 0.6rem 1.5rem; font-size: 0.8rem;" target="_blank">
-                        Pedir por WhatsApp
-                    </a>
-                </div>
-            </div>
-        </div>
-        {% empty %}
-        <!-- Bebidas por defecto -->
-        <div class="product-card" onclick="openProductModal('parchita-papelon')">
-            <div class="product-image">🍯</div>
-            <div class="product-info">
-                <h3 class="product-title">Parchita con Papelón</h3>
-                <p class="product-description">
-                    Refrescante bebida tropical con parchita natural y papelón.
-                </p>
-                <p class="product-price">Sabor tropical</p>
-            </div>
-        </div>
-
-        <div class="product-card" onclick="openProductModal('jamaica-limon')">
-            <div class="product-image">🌺</div>
-            <div class="product-info">
-                <h3 class="product-title">Jamaica con Limón</h3>
-                <p class="product-description">
-                    Infusión de flor de jamaica con un toque cítrico de limón fresco.
-                </p>
-                <p class="product-price">Rica en antioxidantes</p>
-            </div>
-        </div>
-
-        <div class="product-card" onclick="openProductModal('zanahoria-naranja')">
-            <div class="product-image">🥕</div>
-            <div class="product-info">
-                <h3 class="product-title">Zanahoria con Naranja</h3>
-                <p class="product-description">
-                    Jugo natural de zanahoria y naranja, lleno de vitaminas y energía.
-                </p>
-                <p class="product-price">Energía natural</p>
-            </div>
-        </div>
-        {% endfor %}
-    </div>
-</section>
-
-<!-- Sección de Servicios (se mantiene igual) -->
 <section id="servicios" class="services-section">
     <div class="services-container">
         <div class="services-intro">
@@ -308,7 +59,21 @@
         </div>
 
         <div class="services-grid">
-            <!-- ... (todo el contenido de servicios se mantiene igual) ... -->
+            <div class="service-card">
+                <div class="service-icon">💍</div>
+                <h3>Bodas y Aniversarios</h3>
+                <p>Elegancia y sabor para el día más importante. Tablas personalizadas y estaciones gourmet.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">🥂</div>
+                <h3>Eventos Corporativos</h3>
+                <p>Impresiona a tus clientes y equipo con un catering sofisticado y memorable.</p>
+            </div>
+            <div class="service-card">
+                <div class="service-icon">🎉</div>
+                <h3>Fiestas y Reuniones</h3>
+                <p>La opción perfecta para cumpleaños, baby showers o cualquier reunión familiar y de amigos.</p>
+            </div>
         </div>
 
         <div style="text-align: center; margin-top: 3rem;">
@@ -320,12 +85,11 @@
     </div>
 </section>
 
-<!-- JavaScript para los modales (puedes adaptarlo después) -->
 <script>
 function openProductModal(productId) {
     // Aquí puedes implementar modales específicos para cada producto
-    // Por ahora redirige a WhatsApp
-    window.open(`https://wa.me/+584125951835?text=Hola%20La%20Tablita%2C%20me%20interesa%20el%20producto%20con%20ID%3A%20${productId}`, '_blank');
+    const waUrl = `https://wa.me/+584125951835?text=Hola%20La%20Tablita%2C%20me%20gustaría%20ordenar%20el%20producto%20con%20ID%20${productId}`;
+    window.open(waUrl, '_blank');
 }
 </script>
-{% endblock %}
+{% endblock content %}
